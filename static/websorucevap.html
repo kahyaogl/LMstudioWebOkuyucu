@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Webden Soru-Cevap</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 700px; margin: 20px auto; }
+        textarea, input { width: 100%; padding: 8px; margin: 6px 0; }
+        button { padding: 10px 20px; font-size: 16px; }
+        #answer { margin-top: 20px; white-space: pre-wrap; background: #f0f0f0; padding: 10px; }
+        #context { margin-top: 10px; font-size: 14px; color: #555; }
+    </style>
+</head>
+<body>
+
+<h2>Web Sayfasından Soru-Cevap</h2>
+
+<label for="url">URL:</label>
+<input type="text" id="url" placeholder="Örn: https://www.nefisyemektarifleri.com/" />
+
+<label for="question">Soru:</label>
+<textarea id="question" rows="3" placeholder="Sorunuzu buraya yazın..."></textarea>
+
+<button id="askBtn">Soruyu Gönder</button>
+
+<div id="answer"></div>
+<div id="context"></div>
+
+<script>
+document.getElementById("askBtn").addEventListener("click", async () => {
+    const url = document.getElementById("url").value.trim();
+    const question = document.getElementById("question").value.trim();
+    const answerDiv = document.getElementById("answer");
+    const contextDiv = document.getElementById("context");
+
+    answerDiv.textContent = "Yükleniyor...";
+    contextDiv.textContent = "";
+
+    if(!url || !question) {
+        alert("Lütfen URL ve soruyu doldurun!");
+        answerDiv.textContent = "";
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/answer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url, question })
+        });
+        const data = await response.json();
+
+        if(response.ok) {
+            answerDiv.textContent = "Cevap:\n" + data.answer;
+            contextDiv.innerHTML = "<b>Kullanılan Bağlam:</b><br>" + data.context.map(c => "- " + c).join("<br>");
+        } else {
+            answerDiv.textContent = "Hata: " + (data.error || "Bilinmeyen hata");
+        }
+    } catch (e) {
+        answerDiv.textContent = "İstek gönderilirken hata oluştu.";
+        console.error(e);
+    }
+});
+</script>
+
+</body>
+</html>
